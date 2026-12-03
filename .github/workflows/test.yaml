@@ -19,7 +19,7 @@ jobs:
 
       - name: Build
         run: |
-          module load BuildEnv/gcc-12.2.0.lua;
+          module load BuildEnv/gcc-12.2.0.lua lcov/2.6;
           mkdir -p build && cd build;
           cmake -DCMAKE_CXX_FLAGS=" --coverage -fno-inline -fno-inline-small-functions -fno-default-inline -fprofile-arcs -ftest-coverage " ..;
           make -j 8;
@@ -29,16 +29,16 @@ jobs:
           HDF5_USE_FILE_LOCKING: 'FALSE'
           OMP_NUM_THREADS: 1
         run: |
-            module load BuildEnv/gcc-12.2.0.lua;
+            module load BuildEnv/gcc-12.2.0.lua lcov/2.6;
             cd build;
             export CTEST_OUTPUT_ON_FAILURE=1
             ctest -j 1
 
       - name: Run coverage
         run: |
-          module load BuildEnv/gcc-12.2.0.lua;
+          module load BuildEnv/gcc-12.2.0.lua lcov/2.6;
           cd build;
-          lcov --capture --directory . --output-file coverage.info;
+          lcov --ignore-errors inconsistent,inconsistent --capture --directory . --output-file coverage.info;
           lcov --remove coverage.info '/usr/*' --output-file coverage.info
           lcov --remove coverage.info '/opt/ohpc/pub/compiler/*' --output-file coverage.info
           lcov --remove coverage.info '*_deps*' --output-file coverage.info

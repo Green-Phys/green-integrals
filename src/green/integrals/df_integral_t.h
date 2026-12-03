@@ -26,13 +26,13 @@ namespace green::integrals{
     const std::string _corr_basename     = "EW";
     const std::string _corr_bar_basename = "EW_bar";
 
-    using bz_utils_t                     = symmetry::brillouin_zone_utils<symmetry::inv_symm_op>;
+    using bz_utils_t                     = symmetry::brillouin_zone_utils;
     using int_data                       = utils::shared_object<ztensor<4>>;
 
   public:
     df_integral_t(const std::string& path, int nao, int NQ, const bz_utils_t& bz_utils, int verbose) :
       _base_path(path),
-      _number_of_keys(bz_utils.symmetry().num_kpair_stored()),
+      _number_of_keys(bz_utils.k_symmetry().num_kpair_stored()),
       _vij_Q_buffer(path, nao, NQ, _number_of_keys, 0.5, verbose), //initialize buffered reader
         _k0(-1), _NQ(NQ), _bz_utils(bz_utils) {
     }
@@ -114,9 +114,9 @@ namespace green::integrals{
       // determine applied symmetry type
       // by default no symmetries applied
       integral_symmetry_type_e symmetry_type = direct;
-      if (_bz_utils.symmetry().conj_kpair_list()[idx] != idx) {
+      if (_bz_utils.k_symmetry().conj_kpair_list()[idx] != idx) {
         symmetry_type = conjugated;
-      } else if (_bz_utils.symmetry().trans_kpair_list()[idx] != idx) {
+      } else if (_bz_utils.k_symmetry().trans_kpair_list()[idx] != idx) {
         symmetry_type = transposed;
       }
       return std::make_pair(sign, symmetry_type);
@@ -225,12 +225,12 @@ namespace green::integrals{
     int momenta_to_symmred_key(int k1, int k2) const{
       int idx=momenta_to_key(k1,k2);
       // determine type
-      if (_bz_utils.symmetry().conj_kpair_list()[idx] != idx) {
-        idx = _bz_utils.symmetry().conj_kpair_list()[idx];
-      } else if (_bz_utils.symmetry().trans_kpair_list()[idx] != idx) {
-        idx = _bz_utils.symmetry().trans_kpair_list()[idx];
+      if (_bz_utils.k_symmetry().conj_kpair_list()[idx] != idx) {
+        idx = _bz_utils.k_symmetry().conj_kpair_list()[idx];
+      } else if (_bz_utils.k_symmetry().trans_kpair_list()[idx] != idx) {
+        idx = _bz_utils.k_symmetry().trans_kpair_list()[idx];
       }
-      int idx_red = _bz_utils.symmetry().irre_pos_kpair(idx);
+      int idx_red = _bz_utils.k_symmetry().irre_pos_kpair(idx);
       return idx_red;
     }
 
